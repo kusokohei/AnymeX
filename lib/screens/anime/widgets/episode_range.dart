@@ -45,6 +45,7 @@ class EpisodeChunkSelector extends StatelessWidget {
 class EpisodeSortKeySelector extends StatelessWidget {
   final String title;
   final String labelPrefix;
+  final String sectionKey;
   final RxnString selectedSortKey;
   final ValueChanged<String> onSortKeySelected;
   final List<String> sortKeys;
@@ -53,6 +54,7 @@ class EpisodeSortKeySelector extends StatelessWidget {
     super.key,
     required this.title,
     required this.labelPrefix,
+    this.sectionKey = '',
     required this.selectedSortKey,
     required this.onSortKeySelected,
     required this.sortKeys,
@@ -79,8 +81,15 @@ class EpisodeSortKeySelector extends StatelessWidget {
           return AnymeXPills(
             scrollPadding: const EdgeInsets.fromLTRB(0, 6, 0, 5),
             items: sortKeys.map((sortKey) {
+              final keyForLabel = sectionKey.isNotEmpty
+                  ? sectionKey
+                  : labelPrefix;
               return PillItem(
-                label: '$labelPrefix $sortKey',
+                label: formatEpisodeSortLabel(
+                  keyForLabel,
+                  labelPrefix,
+                  sortKey,
+                ),
                 isSelected: selected == sortKey,
                 onTap: () => onSortKeySelected(sortKey),
               );
@@ -104,6 +113,66 @@ class EpisodeSortSection {
     required this.labelPrefix,
     required this.values,
   });
+}
+
+bool isSpecialSeasonNumber(String? seasonNumber) {
+  final parsed = double.tryParse(seasonNumber?.trim() ?? '');
+  return parsed != null && parsed == 0;
+}
+
+bool isSpecialSeasonTitle(String? title) {
+  final normalized = title?.trim().toLowerCase() ?? '';
+  return normalized == 'specials' || normalized == 'season 0';
+}
+
+String formatSeasonDisplayLabel({
+  String? seasonNumber,
+  String? title,
+}) {
+  final trimmedTitle = title?.trim() ?? '';
+  if (isSpecialSeasonNumber(seasonNumber) ||
+      isSpecialSeasonTitle(trimmedTitle)) {
+    return 'Specials';
+  }
+  if (trimmedTitle.isNotEmpty) return trimmedTitle;
+  return 'Season ${seasonNumber ?? ''}'.trim();
+}
+
+String? formatSeasonSubtitle({
+  String? seasonNumber,
+  String? title,
+}) {
+  if (isSpecialSeasonNumber(seasonNumber) ||
+      isSpecialSeasonTitle(title)) {
+    return null;
+  }
+  final trimmedNumber = seasonNumber?.trim() ?? '';
+  if (trimmedNumber.isEmpty) return null;
+  final label = formatSeasonDisplayLabel(
+    seasonNumber: seasonNumber,
+    title: title,
+  );
+  if (label.toLowerCase().contains('season $trimmedNumber'.toLowerCase())) {
+    return null;
+  }
+  return 'Season $trimmedNumber';
+}
+
+String formatEpisodeSortValueLabel(String key, String value) {
+  final normalizedKey = key.trim().toLowerCase();
+  if ((normalizedKey == 'season' || normalizedKey == 'seasons') &&
+      isSpecialSeasonNumber(value)) {
+    return 'Specials';
+  }
+  return value;
+}
+
+String formatEpisodeSortLabel(String key, String labelPrefix, String value) {
+  final displayValue = formatEpisodeSortValueLabel(key, value);
+  final prefix = labelPrefix.trim();
+  if (prefix.isEmpty || prefix == 'Type') return displayValue;
+  if (displayValue == 'Specials') return displayValue;
+  return '$prefix $displayValue';
 }
 
 String formatEpisodeSortKeyLabel(String key) {

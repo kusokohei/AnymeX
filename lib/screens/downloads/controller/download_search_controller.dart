@@ -183,15 +183,13 @@ class DownloadSearchController extends GetxController {
 
       if (mediaType.value == 1) {
         final converted = XEpisodeToChapter(
-          detail.episodes?.reversed.toList() ?? [],
+          detail.episodes ?? [],
           media.title ?? '',
         );
         chapters.assignAll(converted);
       } else {
         final convertEp = detail.episodes
             ?.map((ep) => XEpisodeToEpisode(ep))
-            .toList()
-            .reversed
             .toList();
         episodes.assignAll(convertEp ?? []);
         initSortGrouping(episodes);

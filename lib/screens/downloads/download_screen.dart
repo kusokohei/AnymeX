@@ -961,6 +961,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                     }
                     return EpisodeSortKeySelector(
                       title: section.title,
+                      sectionKey: section.key,
                       labelPrefix: section.labelPrefix != "Type"
                           ? section.labelPrefix
                           : "",

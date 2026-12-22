@@ -1,6 +1,5 @@
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'dart:convert';
-import 'dart:math' show min;
 
 import 'package:anymex/controllers/cacher/cache_controller.dart';
 import 'package:anymex/controllers/cacher/cold_cache.dart';
@@ -1178,6 +1177,15 @@ averageScore
     return studioId;
   }
 
+  static String _normalizeEpisodeKey(String value) {
+    final trimmed = value.trim();
+    final parsed = double.tryParse(trimmed);
+    if (parsed != null && parsed == parsed.toInt()) {
+      return parsed.toInt().toString();
+    }
+    return trimmed;
+  }
+
   static Future<List<Episode>> fetchEpisodesFromAnify(
       String animeId, List<Episode> episodeList) async {
     Logger.i("Fetching Anify metadata for animeId: $animeId");
@@ -1206,19 +1214,28 @@ averageScore
         return episodeList;
       }
 
-      for (int i = 0; i < min(episodeList.length, episodesData.length); i++) {
-        final episodeData = episodesData.entries.toList()[i];
-        final ep = episodeList[i];
+      final episodesByNumber = <String, dynamic>{};
+      for (final entry in episodesData.entries) {
+        final key = _normalizeEpisodeKey(entry.key);
+        if (key.isNotEmpty) episodesByNumber[key] = entry.value;
+      }
+
+      for (final ep in episodeList) {
+        final episodeValue = episodesByNumber[_normalizeEpisodeKey(ep.number)];
+        if (episodeValue is! Map) continue;
         // Extension metadata takes priority; only fill missing fields.
         if (ep.title?.trim().isEmpty ?? true) {
-          ep.title = episodeData.value?['title']['en']?.toString() ?? ep.title;
+          final rawTitle = episodeValue['title'];
+          final title = rawTitle is Map
+              ? (rawTitle['en'] ?? rawTitle['ja'])
+              : rawTitle;
+          ep.title = title?.toString() ?? ep.title;
         }
         if (ep.thumbnail?.trim().isEmpty ?? true) {
-          ep.thumbnail =
-              episodeData.value?['image']?.toString() ?? ep.thumbnail;
+          ep.thumbnail = episodeValue['image']?.toString() ?? ep.thumbnail;
         }
         if (ep.desc?.trim().isEmpty ?? true) {
-          ep.desc = episodeData.value?['overview']?.toString() ?? ep.desc;
+          ep.desc = episodeValue['overview']?.toString() ?? ep.desc;
         }
       }
 

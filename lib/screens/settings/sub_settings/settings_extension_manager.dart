@@ -351,7 +351,7 @@ class _SettingsExtensionManagerState extends State<SettingsExtensionManager> {
 
   Future<void> _openReleasesPage() async {
     final uri = Uri.parse(
-        'https://github.com/RyanYuuki/AnymeXExtensionRuntimeBridge/releases');
+        'https://github.com/kusokohei/AnymeXExtensionRuntimeBridge/releases');
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {

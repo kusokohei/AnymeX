@@ -206,7 +206,7 @@ Future<void> _handleMangaTap(OfflineMedia media) async {
           .getDetail(XMedia.withUrl(mediaModel.id.toString()));
       if (details.episodes != null && details.episodes!.isNotEmpty) {
         chapters = XEpisodeToChapter(
-          details.episodes!.reversed.toList(),
+          details.episodes!,
           details.title ?? media.name ?? '',
         );
       }

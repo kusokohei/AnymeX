@@ -887,7 +887,7 @@ class MediaDetailsController extends GetxController {
         _applyFetchedSeasons(data.seasons);
         final converted = _applySeasonFallbackThumbnail(
           _convertEpisodes(
-            (data.episodes ?? []).reversed.toList(),
+            data.episodes ?? [],
             mappedMedia.title,
           ),
           selectedSeason.value,

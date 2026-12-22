@@ -6,6 +6,15 @@ import 'package:anymex/database/isar_models/episode.dart';
 import 'package:flutter/material.dart';
 
 class Kitsu {
+  static String _normalizeEpisodeKey(dynamic value) {
+    final trimmed = value?.toString().trim() ?? '';
+    final parsed = double.tryParse(trimmed);
+    if (parsed != null && parsed == parsed.toInt()) {
+      return parsed.toInt().toString();
+    }
+    return trimmed;
+  }
+
   static Future<List<Episode>> fetchKitsuEpisodes(
       String id, List<Episode> episodes) async {
     final query = '''
@@ -39,19 +48,30 @@ class Kitsu {
       return episodes;
     }
     final kitsuEpisodes = result['data']['episodes']['nodes'];
-    for (int i = 0; i < kitsuEpisodes.length && i < episodes.length; i++) {
-      final episode = episodes[i];
+    final kitsuByNumber = <String, Map<String, dynamic>>{};
+    if (kitsuEpisodes is List) {
+      for (final node in kitsuEpisodes) {
+        if (node is! Map) continue;
+        final map = Map<String, dynamic>.from(node);
+        final key = _normalizeEpisodeKey(map['number']);
+        if (key.isNotEmpty) kitsuByNumber[key] = map;
+      }
+    }
+
+    for (final episode in episodes) {
+      final kitsuEpisode = kitsuByNumber[_normalizeEpisodeKey(episode.number)];
+      if (kitsuEpisode == null) continue;
       // Extension metadata takes priority; only fill missing fields.
       if (episode.title?.trim().isEmpty ?? true) {
         episode.title =
-            kitsuEpisodes[i]?['titles']?['canonicalLocale'] ?? episode.title;
+            kitsuEpisode['titles']?['canonicalLocale'] ?? episode.title;
       }
       if (episode.thumbnail?.trim().isEmpty ?? true) {
-        episode.thumbnail = kitsuEpisodes[i]?['thumbnail']['original']['url'] ??
-            episode.thumbnail;
+        episode.thumbnail =
+            kitsuEpisode['thumbnail']?['original']?['url'] ?? episode.thumbnail;
       }
       if (episode.desc?.trim().isEmpty ?? true) {
-        episode.desc = kitsuEpisodes[i]?['description'] ?? episode.desc;
+        episode.desc = kitsuEpisode['description'] ?? episode.desc;
       }
     }
     return episodes;

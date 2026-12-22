@@ -17,7 +17,7 @@ import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 
 class PluginManager {
   static const String _latestReleaseUrl =
-      'https://api.github.com/repos/RyanYuuki/AnymeXExtensionRuntimeBridge/releases/latest';
+      'https://api.github.com/repos/kusokohei/AnymeXExtensionRuntimeBridge/releases/latest';
 
   String get installedVersion => AnymeXRuntimeBridge.installedVersion;
 
@@ -128,7 +128,7 @@ class PluginManager {
 
       final releaseApiUrl = (channelMetadata != null &&
               channelMetadata.version.isNotEmpty)
-          ? 'https://api.github.com/repos/RyanYuuki/AnymeXExtensionRuntimeBridge/releases/tags/${Uri.encodeComponent(channelMetadata.version)}'
+          ? 'https://api.github.com/repos/kusokohei/AnymeXExtensionRuntimeBridge/releases/tags/${Uri.encodeComponent(channelMetadata.version)}'
           : _latestReleaseUrl;
 
       http.Response? response;
@@ -237,7 +237,7 @@ class PluginManager {
   Future<List<PluginRelease>> fetchReleases() async {
     try {
       final response = await http.get(
-        Uri.parse('https://api.github.com/repos/RyanYuuki/AnymeXExtensionRuntimeBridge/releases'),
+        Uri.parse('https://api.github.com/repos/kusokohei/AnymeXExtensionRuntimeBridge/releases'),
         headers: const {'Accept': 'application/vnd.github+json'},
       );
       if (response.statusCode != 200) return [];

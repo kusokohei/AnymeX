@@ -655,18 +655,50 @@ class SourceController extends GetxController implements BaseService {
       }
       final manager = PluginManager();
       final latestRelease = await manager.fetchLatestRelease();
-      if (latestRelease != null) {
-        final installed = manager.installedVersion;
-        if (installed.isNotEmpty &&
-            manager.isNewerVersion(installed, latestRelease.tagName)) {
-          infoSnackBar(
-            Get.context!.l10n.extensionBridgeUpdateAvailable(latestRelease.tagName),
-            title: Get.context!.l10n.bridgeUpdateAvailable,
-            onTap: () {
-              navigate(() => const SettingsExtensionManager());
-            },
-          );
+      if (latestRelease == null) return;
+      final installed = manager.installedVersion;
+      if (installed.isEmpty ||
+          !manager.isNewerVersion(installed, latestRelease.tagName)) {
+        return;
+      }
+
+      if (Platform.isAndroid) {
+        final bridge = AnymeXRuntimeBridge.controller;
+        if (!bridge.isDownloading.value) {
+          try {
+            await AnymeXRuntimeBridge.setupRuntime(
+              customDownloadUrl: latestRelease.asset.downloadUrl.isNotEmpty
+                  ? latestRelease.asset.downloadUrl
+                  : null,
+              force: true,
+            );
+            if (AnymeXRuntimeBridge.controller.isReady.value) {
+              manager.persistInstalledRelease(latestRelease);
+              if (Get.isRegistered<ExtensionManager>()) {
+                await Get.find<ExtensionManager>()
+                    .onRuntimeBridgeInitialization(force: true);
+              }
+              final context = Get.context;
+              if (context != null) {
+                infoSnackBar(context.l10n.pluginUpdatedSuccess);
+              }
+              return;
+            }
+          } catch (e) {
+            Logger.e('Failed to auto-update runtime host: $e');
+          }
         }
+      }
+
+      final context = Get.context;
+      if (context != null) {
+        infoSnackBar(
+          context.l10n.extensionBridgeUpdateAvailable(latestRelease.tagName),
+          title: context.l10n.bridgeUpdateAvailable,
+          onTap: () {
+            navigate(() => const SettingsExtensionManager());
+          },
+        );
       }
     } catch (e) {
       Logger.e('Error checking for bridge updates on startup: $e');
