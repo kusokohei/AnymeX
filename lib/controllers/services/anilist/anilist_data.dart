@@ -1208,13 +1208,18 @@ averageScore
 
       for (int i = 0; i < min(episodeList.length, episodesData.length); i++) {
         final episodeData = episodesData.entries.toList()[i];
-        episodeList[i]
-          ..title = episodeData.value?['title']['en']?.toString() ??
-              episodeList[i].title
-          ..thumbnail = episodeData.value?['image']?.toString() ??
-              episodeList[i].thumbnail
-          ..desc =
-              episodeData.value?['overview']?.toString() ?? episodeList[i].desc;
+        final ep = episodeList[i];
+        // Extension metadata takes priority; only fill missing fields.
+        if (ep.title?.trim().isEmpty ?? true) {
+          ep.title = episodeData.value?['title']['en']?.toString() ?? ep.title;
+        }
+        if (ep.thumbnail?.trim().isEmpty ?? true) {
+          ep.thumbnail =
+              episodeData.value?['image']?.toString() ?? ep.thumbnail;
+        }
+        if (ep.desc?.trim().isEmpty ?? true) {
+          ep.desc = episodeData.value?['overview']?.toString() ?? ep.desc;
+        }
       }
 
       return episodeList;

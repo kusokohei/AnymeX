@@ -39,13 +39,20 @@ class Kitsu {
       return episodes;
     }
     final kitsuEpisodes = result['data']['episodes']['nodes'];
-    for (int i = 0; i <= kitsuEpisodes.length; i++) {
+    for (int i = 0; i < kitsuEpisodes.length && i < episodes.length; i++) {
       final episode = episodes[i];
-      episode.title =
-          kitsuEpisodes[i]?['titles']?['canonicalLocale'] ?? episode.title;
-      episode.thumbnail = kitsuEpisodes[i]?['thumbnail']['original']['url'] ??
-          episode.thumbnail;
-      episode.desc = kitsuEpisodes[i]?['description'] ?? episode.desc;
+      // Extension metadata takes priority; only fill missing fields.
+      if (episode.title?.trim().isEmpty ?? true) {
+        episode.title =
+            kitsuEpisodes[i]?['titles']?['canonicalLocale'] ?? episode.title;
+      }
+      if (episode.thumbnail?.trim().isEmpty ?? true) {
+        episode.thumbnail = kitsuEpisodes[i]?['thumbnail']['original']['url'] ??
+            episode.thumbnail;
+      }
+      if (episode.desc?.trim().isEmpty ?? true) {
+        episode.desc = kitsuEpisodes[i]?['description'] ?? episode.desc;
+      }
     }
     return episodes;
   }

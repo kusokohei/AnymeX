@@ -706,7 +706,7 @@ class MediaDetailsController extends GetxController {
           _applyFetchedSeasons(data.seasons);
           final converted = _applySeasonFallbackThumbnail(
             _convertEpisodes(
-              (data.episodes ?? []).reversed.toList(),
+              (data.episodes ?? []).toList(),
               foundTitle,
             ),
             selectedSeason.value,
@@ -988,7 +988,7 @@ class MediaDetailsController extends GetxController {
       final rawEps = await source.methods.getSeasonEpisodes(season);
       final title = media.value.title;
       final converted = _applySeasonFallbackThumbnail(
-        _convertEpisodes(rawEps.reversed.toList(), title),
+        _convertEpisodes(rawEps.toList(), title),
         season,
       );
       final renewed = _renewEpisodeData(converted);
@@ -1117,19 +1117,32 @@ class MediaDetailsController extends GetxController {
           final epNum = ep.number.toString();
           final meta = metaMap[epNum];
           if (meta != null) {
-            if (meta.title != null && meta.title!.isNotEmpty) {
+            // Extension metadata takes priority; external providers only fill gaps.
+            if ((ep.title?.trim().isEmpty ?? true) &&
+                meta.title != null &&
+                meta.title!.isNotEmpty) {
               ep.title = meta.title!;
             }
-            if (meta.thumbnail != null && meta.thumbnail!.isNotEmpty) {
+            if ((ep.thumbnail?.trim().isEmpty ?? true) &&
+                meta.thumbnail != null &&
+                meta.thumbnail!.isNotEmpty) {
               ep.thumbnail = meta.thumbnail!;
             }
-            if (meta.description != null && meta.description!.isNotEmpty) {
+            if ((ep.desc?.trim().isEmpty ?? true) &&
+                meta.description != null &&
+                meta.description!.isNotEmpty) {
               ep.desc = meta.description!;
             }
-            if (meta.isFiller != null) {
-              ep.filler = meta.isFiller!;
+            if (meta.isFiller == true) {
+              ep.filler = true;
             }
-            if (meta.airDate != null && meta.airDate!.isNotEmpty) {
+            final extDate = ep.dateUpload?.trim();
+            if ((extDate == null ||
+                    extDate.isEmpty ||
+                    extDate == '0' ||
+                    extDate == '0.0') &&
+                meta.airDate != null &&
+                meta.airDate!.isNotEmpty) {
               ep.dateUpload = meta.airDate!;
             }
             if (meta.runtimeMinutes != null && meta.runtimeMinutes! > 0) {
